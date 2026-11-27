@@ -11,41 +11,41 @@ import 'element-plus/dist/index.css'
  * 字段不各自绑 v-model，而是把值写进同一个 formData。提交后驱动下方结果表。
  * 这是本包 Schema 桥接的核心：字段定义一次，查询与展示共用同一份契约。
  */
-const filters = reactive<{ projectName: string; ownerUnit: string; projectType: string | null }>({
-  projectName: '', ownerUnit: '', projectType: null,
+const filters = reactive<{ projectName: string; department: string; category: string | null }>({
+  projectName: '', department: '', category: null,
 })
 
 const columns: ColumnForFormItemType[] = [
   { name: 'projectName', label: '项目名称', el: 'input', colspan: 12,
     props: { clearable: true, placeholder: '输入项目名称' } },
-  { name: 'ownerUnit', label: '业主单位', el: 'input', colspan: 12,
-    props: { clearable: true, placeholder: '输入业主单位' } },
-  { name: 'projectType', label: '项目类型', el: 'select', colspan: 12,
+  { name: 'department', label: '所属单位', el: 'input', colspan: 12,
+    props: { clearable: true, placeholder: '输入所属单位' } },
+  { name: 'category', label: '项目类型', el: 'select', colspan: 12,
     options: [
-      { label: '燃机', value: 'gas' },
-      { label: '输电', value: 'grid' },
-      { label: '海风', value: 'offshore' },
+      { label: '类型A', value: 'typeA' },
+      { label: '类型B', value: 'typeB' },
+      { label: '类型C', value: 'typeC' },
     ],
     props: { clearable: true, placeholder: '全部类型' } },
 ]
 
 const records = [
-  { key: '1', projectName: '燃机造价分析', ownerUnit: '华东院', projectType: 'gas', stage: '已发布' },
-  { key: '2', projectName: '特高压线路评估', ownerUnit: '国网设计院', projectType: 'grid', stage: '草稿' },
-  { key: '3', projectName: '近海风电场测算', ownerUnit: '中广核', projectType: 'offshore', stage: '已发布' },
-  { key: '4', projectName: '燃机改扩建估算', ownerUnit: '华能', projectType: 'gas', stage: '已归档' },
+  { key: '1', projectName: '示例项目一', department: '示例单位甲', category: 'typeA', status: '已发布' },
+  { key: '2', projectName: '示例项目二', department: '示例单位乙', category: 'typeB', status: '草稿' },
+  { key: '3', projectName: '示例项目三', department: '示例单位丙', category: 'typeC', status: '已发布' },
+  { key: '4', projectName: '示例项目四', department: '示例单位丁', category: 'typeA', status: '已归档' },
 ]
 
-const typeLabel: Record<string, string> = { gas: '燃机', grid: '输电', offshore: '海风' }
+const typeLabel: Record<string, string> = { typeA: '类型A', typeB: '类型B', typeC: '类型C' }
 const resultColumns: TableColumn[] = [
   { prop: 'projectName', label: '项目名称', width: 210 },
-  { prop: 'ownerUnit', label: '业主单位', width: 185 },
+  { prop: 'department', label: '所属单位', width: 185 },
   { label: '类型', width: 125,
-    cellRenderer: ({ rowData }) => typeLabel[rowData.projectType] || '—' },
+    cellRenderer: ({ rowData }) => typeLabel[rowData.category] || '—' },
   { label: '状态', width: 100,
     cellRenderer: ({ rowData }) => h(Tag, {
-      text: rowData.stage,
-      type: rowData.stage === '已发布' ? 'success' : rowData.stage === '草稿' ? 'primary' : 'info',
+      text: rowData.status,
+      type: rowData.status === '已发布' ? 'success' : rowData.status === '草稿' ? 'primary' : 'info',
     }) },
 ]
 
@@ -53,8 +53,8 @@ const applied = ref({ ...filters })
 const runs = ref(1)
 const result = computed(() => records.filter((r) =>
   (!applied.value.projectName || r.projectName.includes(applied.value.projectName)) &&
-  (!applied.value.ownerUnit || r.ownerUnit.includes(applied.value.ownerUnit)) &&
-  (!applied.value.projectType || r.projectType === applied.value.projectType)
+  (!applied.value.department || r.department.includes(applied.value.department)) &&
+  (!applied.value.category || r.category === applied.value.category)
 ))
 
 function onSearch(values: typeof filters): void {
